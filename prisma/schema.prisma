@@ -1,0 +1,105 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id             String         @id @default(uuid())
+  employeeId     String         @unique
+  email          String         @unique
+  password       String
+  role           String         @default("Employee") // "Admin" or "Employee"
+  name           String
+  companyName    String?
+  phone          String?
+  address        String?
+  profilePicture String?
+  department     String?
+  managerId      String?
+  location       String?
+  
+  // Resume Details
+  about          String?
+  skills         String?
+  loveAboutJob   String?
+  interests      String?
+  certifications String?
+
+  // Private Info
+  dob            DateTime?
+  nationality    String?
+  gender         String?
+  maritalStatus  String?
+  dateOfJoining  DateTime?
+  
+  // Bank Details
+  bankAccountNumber String?
+  bankName          String?
+  ifscCode          String?
+  panNo             String?
+  uanNo             String?
+
+  // Salary Configuration
+  monthlyWage        Float?
+  yearlyWage         Float?
+  workingDaysPerWeek Int?
+  breakTime          Int?    // in minutes
+  basicSalaryPct     Float?  @default(50)
+  hraPct             Float?  @default(50)
+  pfEmployeePct      Float?  @default(12)
+  pfEmployerPct        Float?  @default(12)
+  professionalTax      Float?  @default(200)
+  standardAllowancePct Float?  @default(0)
+  performanceBonusPct  Float?  @default(0)
+  ltaPct               Float?  @default(0)
+  fixedAllowancePct    Float?  @default(0)
+
+  salary         Float?         // Legacy field
+  attendances    Attendance[]
+  leaveRequests  LeaveRequest[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model Attendance {
+  id           String    @id @default(uuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date         DateTime  // To represent the specific day
+  status       String    // "Present", "Absent", "Half-Day", "Leave"
+  checkInTime  DateTime?
+  checkOutTime DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([userId, date])
+}
+
+model LeaveRequest {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type          String   // "Paid", "Sick", "Unpaid"
+  startDate     DateTime
+  endDate       DateTime
+  remarks       String?
+  status        String   @default("Pending") // "Pending", "Approved", "Rejected"
+  adminComments String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model CompanySettings {
+  id           String   @id @default("global")
+  name         String   @default("Dayflow HRMS")
+  logoUrl      String?  
+  primaryColor String?  @default("#6366f1")
+  updatedAt    DateTime @updatedAt
+}
+
