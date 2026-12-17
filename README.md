@@ -70,7 +70,7 @@ JWT_SECRET="replace-with-a-long-random-secret"
 | `DATABASE_URL` | Yes | PostgreSQL connection string (`POSTGRES_PRISMA_URL` and `POSTGRES_URL` are also supported). |
 | `JWT_SECRET` | Yes in production | Secret used to sign session cookies (minimum 16 characters; generate with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`). |
 
-### 4. Push the Database Schema
+### 4. Push the Database Schema 
 Create the database tables (`User`, `Attendance`, `LeaveRequest`, `CompanySettings`):
 
 ```bash
