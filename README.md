@@ -1,124 +1,130 @@
-# Dayflow HRMS 
+# Dayflow HRMS
 
-Welcome to **Dayflow**, a complete and easy-to-use Human Resource Management System (HRMS). Dayflow helps companies manage their employees, track attendance, handle leave requests, and calculate salaries automatically.
+Dayflow is a full-stack Human Resource Management System built with Next.js, TypeScript, Tailwind CSS, Prisma, and PostgreSQL. It provides role-based workspaces for Admins and Employees covering employee onboarding, daily attendance tracking, time-off approvals, compensation configuration, and company branding.
 
----
+## Screenshots
 
-## 🛠️ The Tech Stack (Explained Simply)
+### People Directory (Admin)
+![People Directory](docs/screenshots/people-directory.png)
 
-We built this application using modern, fast, and reliable tools. Here is what we used and why:
+### Employee Onboarding (Admin)
+![Add Team Member](docs/screenshots/add-team-member.png)
 
-- **Next.js & React (The Engine & The View):** This is the core framework. It builds the interactive screens you click on and handles the server logic behind the scenes. It makes the app run very fast.
-- **Tailwind CSS v4 (The Paintbrush):** This is how we made the application look beautiful. It helps us build the "glassmorphism" (frosted glass) effects and makes sure the app looks great on both mobile phones and large desktop screens. It also powers the Light and Dark mode switch.
-- **Prisma (The Database Translator):** Prisma acts as a bridge between our code and the database. It ensures that when we save an employee's salary or attendance, the data is stored safely and without errors.
-- **SQLite (The Storage Cabinet):** This is where all the company data is actually saved. It is a lightweight database that lives right inside the project folder, making it very easy to set up and move around.
+### Time-Off Approval Queue (Admin)
+![Admin Time Off](docs/screenshots/admin-time-off.png)
 
----
+### Attendance Tracker (Employee)
+![Employee Attendance](docs/screenshots/employee-attendance.png)
 
-## ⚙️ How Everything Works
+### Time Off & Leave Calendar (Employee)
+![Employee Time Off](docs/screenshots/employee-time-off.png)
 
-### 3.1 Authentication & Authorization (Logging In & Out)
+## Tech Stack
 
-**3.1.1 Sign Up**
-- To keep the system safe, regular employees cannot create their own accounts. Only Admins (HR Managers) can go to the `/register` page to add new people to the company.
-- When an Admin adds someone, the system automatically gives them a unique **Employee ID** (like EMP001).
-- The Admin enters the person's **Email** and chooses if they are a regular **Employee** or an **Admin**. 
-- The system then automatically creates a strong, secure **Password** for them.
-- *Behind the Scenes (Tech): The `/api/auth/register` Next.js server route takes this data and uses Prisma to securely write a new `User` record into the SQLite database. We use encryption libraries to scramble the password before saving it.*
+- **Framework:** Next.js 16 (App Router), React 19, TypeScript
+- **Styling:** Tailwind CSS v4 with light and dark mode (`next-themes`)
+- **Database & ORM:** PostgreSQL (Neon or any standard Postgres) with Prisma 7 (`@prisma/adapter-pg`, `pg`)
+- **Authentication:** HTTP-only JWT session cookies (`jsonwebtoken`) and `bcryptjs` password hashing
+- **Forms & Icons:** `react-hook-form`, `lucide-react`
 
-**3.1.2 Sign In**
-- Users go to the `/login` page and log in using their Employee ID (or Email) and their Password.
-- If they type the wrong password, a clear red warning message appears.
-- If the login is successful, they are securely taken straight to their Dashboard.
-- *Behind the Scenes (Tech): The Next.js server compares the entered password with the encrypted one in SQLite. If it matches, it creates a secure "Session Cookie" using Jose (a security library) so the browser remembers the user is logged in.*
+## Role-Based Features
 
----
+### Admin Capabilities
+- **Admin Overview (`/admin`):** Live headcount, daily check-in count, pending leave approvals with inline Approve/Reject actions, recent activity feed, and CSV directory export.
+- **People Directory (`/dashboard`, `/admin/employees`):** Search and filter all team members by live shift status (`Active`, `Completed`, `Offline`) and open any employee record.
+- **Employee Onboarding (`/register`):** Create new Employee or Admin accounts with automatically generated Employee IDs and copyable temporary passwords.
+- **Organization Attendance (`/dashboard/attendance`, `/admin/attendance`):** Browse daily check-in/check-out records, work hours, and overtime across the team.
+- **Leave Queue & Balances (`/dashboard/leaves`, `/admin/leaves`):** Review submitted requests (Approve or Reject with mandatory comments) and track annual Paid/Sick leave allocations.
+- **Compensation & Profile Control (`/dashboard/profile/[id]`):** Configure monthly/yearly wage, working days per week, earnings breakdown percentages (Basic, HRA, Standard Allowance, Bonus, LTA, Fixed Allowance), PF contributions, and Professional Tax.
+- **Workspace Settings (`/dashboard/settings`):** Customize company name, brand color, and company logo.
 
-### 3.2 Dashboard (The Home Screen)
+### Employee Capabilities
+- **Clock In / Clock Out:** Clock in and out from the top navigation shift pill or directly on the Attendance page (`/dashboard/attendance`).
+- **Personal Attendance (`/dashboard/attendance`):** View monthly logs, daily work/overtime hours, approved leave days, and payable days.
+- **Time Off (`/dashboard/leaves`):** Check Paid (24 days) and Sick (7 days) balances, submit leave requests with dates and reasons, view request history/admin comments, and inspect the monthly status calendar.
+- **Self-Service Profile (`/dashboard/profile`):** Update Resume/Overview, Personal & Bank details, and account password (Compensation settings remain hidden and Admin-only).
 
-**3.2.1 Employee Dashboard**
-- When regular employees log in, they see a clean home screen with shortcut cards to view their **Profile**, check their **Attendance**, and see their **Leave Requests**.
-- At the top of the screen, there is a navigation bar with a notification button (to clock in for work) and a menu to securely **Logout**.
-- *Behind the Scenes (Tech): React components render the layout dynamically. Tailwind CSS v4 is used to paint the background with a "backdrop-blur" utility, creating the frosted glass effect.*
+## Getting Started (Local Setup)
 
-**3.2.2 Admin / HR Dashboard**
-- When Admins log in, they see a master list of all the employees working at the company.
-- They have quick links to view company-wide **Attendance records** and a special alert box for **Leave approvals** that need their attention.
-- An Admin can click on any employee's card to jump straight into their file and manage their details.
-- *Behind the Scenes (Tech): When the Admin Dashboard loads, a Next.js Server Component asks Prisma to fetch all `User` records from the SQLite database and passes that data straight to the React grid for display.*
+### 1. Prerequisites
+- **Node.js 20.9+** and **npm**
+- A **PostgreSQL** database (e.g. a free [Neon](https://neon.tech) project, Supabase, or local PostgreSQL)
 
----
-
-### 3.3 Employee Profile Management (Personal Files)
-
-**3.3.1 View Profile**
-- Profiles are divided into easy-to-read tabs.
-- Employees can see their **Personal Details** (like a resume), **Job Details / Documents** (private HR info), and their **Salary Structure** (how much they get paid).
-
-**3.3.2 Edit Profile**
-- **Employees** can only change basic information about themselves, like their home address, phone number, and a short bio.
-- **Admins** have full power. They can edit any detail, for any employee, at any time.
-- *Behind the Scenes (Tech): We use a library called `react-hook-form` to handle typing in the text boxes. When you hit Save, it sends a `PUT` request to our Next.js API, which then tells Prisma to update that specific employee's row in SQLite.*
-
----
-
-### 3.4 Attendance Management (Clocking In)
-
-**3.4.1 Attendance Tracking**
-- **Clocking In/Out:** Employees just click a button at the top of their screen to start their workday and click it again to end it.
-- The system automatically records if they are **Present**, **Absent**, working a **Half-Day**, or on **Leave**.
-- *Behind the Scenes (Tech): Clicking the check-in button triggers an API route (`/api/attendance/check-in`) that creates a new `Attendance` record in the database using Prisma, saving the exact timestamp of the click.*
-
-**3.4.2 Attendance View**
-- **Employee View:** Employees see a calendar showing only their own attendance. They can see how many days they worked this month.
-- **Admin View:** Admins get a powerful date-picker. They can select any day in the past or present and instantly see a list of exactly who was at work and who was missing.
-- *Behind the Scenes (Tech): The Admin view uses a complex Prisma query to join the `User` table with the `Attendance` table, mapping out who was present on the exact date selected in the React UI.*
-
----
-
-### 3.5 Leave & Time-Off Management (Taking a Break)
-
-**3.5.1 Apply for Leave (Employee)**
-- An employee goes to the "Time-Off" page and clicks "Apply for Time-Off".
-- They choose if they need **Paid Leave**, **Sick Leave**, or **Unpaid Leave**. They pick the dates and type in a reason.
-- Once they click submit, the request goes into their history list and says **Pending**.
-- *Behind the Scenes (Tech): A React Modal (pop-up) collects the dates. When submitted, Prisma creates a `LeaveRequest` record in SQLite linked to that employee's unique ID.*
-
-**3.5.2 Leave Approval (Admin/HR)**
-- Admins see a master list of everyone in the company asking for time off.
-- With one click of a green checkmark or a red cross, they can **Approve** or **Reject** the request.
-- If an Admin rejects a request, they are forced to type a comment explaining why.
-- The decision instantly shows up on the employee's screen so they know if their vacation is approved!
-- *Behind the Scenes (Tech): Clicking Approve sends a `PATCH` request to the Next.js API, which instructs Prisma to change the `status` column of that specific leave request from "Pending" to "Approved" in the SQLite database.*
-
----
-
-### 3.6 Payroll/Salary Management (Getting Paid)
-
-**3.6.1 Employee Payroll View**
-- Employees can open the "Salary Info" tab on their profile.
-- They can clearly see how their paycheck is calculated, but they cannot change any of the numbers (it is "read-only").
-
-**3.6.2 Admin Payroll Control**
-- Admins control everything about salaries.
-- They can type in a base `Monthly Wage` for an employee.
-- The system is very smart. As soon as the Admin types in the monthly wage, it instantly does all the math to figure out the Basic Salary, Taxes, Deductions, and Allowances automatically. This ensures there are zero math errors.
-- *Behind the Scenes (Tech): This feature heavily uses React's `useEffect` hook on the client-side. Every time the Admin types a number, React instantly recalculates the percentages (like a live calculator) before Prisma saves the final numbers to the database.*
-
----
-
-## 🏢 Global Configuration (Customizing for Your Company)
-Admins have access to a special **Global Settings** page. Here, they can change the name of the application and upload their own Company Logo. As soon as they save, the entire app (including the login screen and the top menu) changes to display the new logo. This lets any business easily make the app feel like their own!
-
-*Behind the Scenes (Tech): The logo is converted into a base64 string (text) by the browser and stored directly into a special `CompanySettings` table in SQLite. The Top Navigation bar fetches this data every time the app loads.*
-
-## 🚀 Getting Started (How to run this code)
-If you want to run this application on your own computer, make sure you have Node.js installed, then type these commands in your terminal:
+### 2. Clone and Install Dependencies
 ```bash
-# 1. Install all the necessary packages
+git clone <your-repo-url>
+cd Dayflow-main
 npm install
+```
 
-# 2. Start the application
+### 3. Configure Environment Variables
+Create a `.env.local` file in the project root (you can copy [.env.example](.env.example)):
+
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DB_NAME?sslmode=require"
+JWT_SECRET="replace-with-a-long-random-secret"
+```
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | PostgreSQL connection string (`POSTGRES_PRISMA_URL` and `POSTGRES_URL` are also supported). |
+| `JWT_SECRET` | Yes in production | Secret used to sign session cookies (minimum 16 characters; generate with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`). |
+
+### 4. Push the Database Schema
+Create the database tables (`User`, `Attendance`, `LeaveRequest`, `CompanySettings`):
+
+```bash
+npm run db:push
+```
+
+### 5. Run the App
+```bash
 npm run dev
 ```
-Finally, open your web browser and go to `http://localhost:3000`.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### 6. Create Your First Admin Account
+1. When the database has no users, the `/login` page displays a **Create initial Admin account** link.
+2. Fill in your company name, name, email, and password to create the initial Admin user.
+3. Once signed in as Admin, use **People -> Add Employee** (`/register`) to create Employee accounts and copy their generated Login ID and password to test the Employee workspace.
+
+## Available Scripts
+
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Start the Next.js development server |
+| `npm run build` | Generate Prisma Client and build for production |
+| `npm run start` | Run the production build locally |
+| `npm run lint` | Run ESLint |
+| `npm run db:push` | Push `prisma/schema.prisma` to PostgreSQL |
+| `npm run db:migrate` | Apply Prisma migrations (`prisma migrate deploy`) |
+
+## Project Structure
+
+```text
+├── docs/
+│   └── screenshots/         # UI screenshots embedded in README
+├── prisma/
+│   ├── schema.prisma        # PostgreSQL data models
+│   └── migrations/          # Initial PostgreSQL migration SQL
+├── src/
+│   ├── app/
+│   │   ├── admin/           # Admin overview, directory, attendance, leave queue
+│   │   ├── api/             # REST endpoints (auth, users, attendance, leaves, settings)
+│   │   ├── dashboard/       # People directory, attendance, time off, profiles, settings
+│   │   ├── login/           # Sign-in page
+│   │   └── register/        # Initial setup & Admin user onboarding
+│   ├── components/          # TopNav and ThemeProvider
+│   ├── lib/                 # Prisma client (pg adapter) and JWT/session/date helpers
+│   └── types/               # Shared TypeScript interfaces
+├── .env.example             # Environment variable template
+└── prisma.config.ts         # Prisma 7 CLI configuration
+```
+
+## Optional Production Deployment (Vercel)
+
+If you choose to deploy to Vercel later:
+1. Import the repository into Vercel and connect a PostgreSQL database (Neon or Vercel Postgres) so `DATABASE_URL` is configured.
+2. Set `JWT_SECRET` (at least 16 characters) in **Vercel -> Project Settings -> Environment Variables**.
+3. Run `npx prisma db push` (or `npx prisma migrate deploy`) once against your production database.
+4. Deploy—Vercel runs `postinstall` (`prisma generate`) and `npm run build` automatically.

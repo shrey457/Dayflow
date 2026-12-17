@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import TopNav from "@/components/TopNav";
+import type { UserProfile } from "@/types/hrms";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
@@ -24,17 +25,21 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       .finally(() => setLoading(false));
   }, [router]);
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center text-slate-500 animate-pulse">Loading...</div>;
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] dark:bg-[#09090b] text-sm text-slate-500">
+        Loading workspace...
+      </div>
+    );
+  }
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#121212]">
+    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#09090b] flex flex-col">
       <TopNav user={user} />
-      <div className="p-6 md:p-10 max-w-7xl mx-auto">
-        <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-          {children}
-        </div>
-      </div>
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        {children}
+      </main>
     </div>
   );
 }

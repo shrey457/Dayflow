@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { getSession } from '@/lib/auth';
+import { getSession, sanitizeUser } from '@/lib/auth';
 
 export async function GET() {
   try {
@@ -11,16 +11,16 @@ export async function GET() {
     }
 
     const user = await db.user.findUnique({
-      where: { id: session.id as string },
+      where: { id: session.id },
     });
 
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    const { password: _, ...userWithoutPassword } = user;
-    return NextResponse.json({ user: userWithoutPassword }, { status: 200 });
+    return NextResponse.json({ user: sanitizeUser(user) }, { status: 200 });
   } catch (error) {
+    console.error('Auth me error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
